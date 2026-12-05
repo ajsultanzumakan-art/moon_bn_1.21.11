@@ -1,5 +1,5 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
@@ -16,8 +16,6 @@ jobs:
       - name: Find project
         id: p
         run: |
-          echo "--- files in repo ---"
-          find . -maxdepth 3 -not -path './.git/*' | head -50
           f=$(find . -name build.gradle -not -path './.git/*' | head -1)
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - run: gradle build --no-daemon
