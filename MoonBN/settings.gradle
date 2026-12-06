@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        // Зеркало Maven Central от Google: запасной путь, если основной отвечает 429 (слишком много запросов)
+        maven {
+            name = 'MavenCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}

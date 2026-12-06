@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.moonbn.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EntityMixin",
+    "KeyBindingMixin",
+    "InGameHudMixin",
+    "VelocityMixin",
+    "SkinMixin",
+    "TotemPopMixin",
+    "SilentAimMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
