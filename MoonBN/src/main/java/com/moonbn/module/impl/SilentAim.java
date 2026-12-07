@@ -36,10 +36,12 @@ public class SilentAim extends Feature {
     private final BooleanSetting autoAttack = bool("autoattack", "Автоматическая атака", true);
     private final BooleanSetting cooldown = bool("cooldown", "Учитывать кулдаун оружия", true);
     private final NumberSetting delay = number("delay", "Задержка между атаками (тики)", 10, 1, 20, 1);
+    private final NumberSetting jitter = number("jitter", "Случайная задержка (макс. тики)", 4, 0, 10, 1);
 
     // --- выбор цели ---
     private final NumberSetting range = number("range", "Радиус обнаружения (блоки)", 4.0, 1.0, 8.0, 0.1);
     private final NumberSetting fov = number("fov", "Угол обзора (градусы)", 60, 10, 180, 5);
+    private final BooleanSetting fullAngle = bool("fullangle", "Атаковать под любым углом (360°)", true);
     private final NumberSetting priority = number("priority", "Приоритет: 1 к прицелу, 2 ближайшая, 3 меньше ХП", 1, 1, 3, 1);
     private final BooleanSetting players = bool("players", "Целиться в игроков", true);
     private final BooleanSetting friends = bool("friends", "Целиться в друзей", false);
@@ -55,6 +57,8 @@ public class SilentAim extends Feature {
     private final NumberSetting indicatorSize = number("isize", "Размер индикатора", 1.0, 0.5, 2.5, 0.1);
 
     private int tickCooldown;
+
+    private static final java.util.Random RANDOM = new java.util.Random();
 
     public SilentAim() {
         super("silentaim", "Silent Aim",
@@ -100,9 +104,17 @@ public class SilentAim extends Feature {
         current = findTarget(mc, player);
         if (!autoAttack.get() || current == null) return;
 
-        boolean ready = cooldown.get()
-                ? player.getAttackCooldownProgress(0.5f) >= 1.0f
-                : tickCooldown >= delay.getInt();
+        int effectiveDelay = delay.getInt();
+        if (jitter.getInt() > 0) {
+            effectiveDelay += RANDOM.nextInt(jitter.getInt() + 1);
+        }
+
+        boolean ready;
+        if (cooldown.get()) {
+            ready = player.getAttackCooldownProgress(0.5f) >= 1.0f && tickCooldown >= effectiveDelay;
+        } else {
+            ready = tickCooldown >= effectiveDelay;
+        }
         if (!ready || !Combat.allow(mc, player, current)) return;
 
         tickCooldown = 0;
@@ -133,6 +145,7 @@ public class SilentAim extends Feature {
         Vec3d eye = player.getEyePos();
         double maxRange = instance.range.get();
         double maxAngle = instance.fov.get() / 2.0;
+        boolean angleLimited = !instance.fullAngle.get();
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
         double bestDistance = Double.MAX_VALUE;
@@ -144,8 +157,10 @@ public class SilentAim extends Feature {
             if (distance > maxRange) continue;
             if (!instance.walls.get() && !player.canSee(living)) continue;
 
-            double angle = Combat.angleTo(player, living.getBoundingBox().getCenter());
-            if (angle > maxAngle) continue;
+            if (angleLimited) {
+                double angle = Combat.angleTo(player, living.getBoundingBox().getCenter());
+                if (angle > maxAngle) continue;
+            }
 
             double score = switch (instance.priority.getInt()) {
                 case 2 -> distance;
