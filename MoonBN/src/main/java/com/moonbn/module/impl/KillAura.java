@@ -34,10 +34,17 @@ public class KillAura extends Feature {
     private final BooleanSetting marker = bool("marker", "Target Marker (ring under target)", true);
     private final BooleanSetting holdAttack = bool("holdattack", "Работать только при зажатой кнопке атаки", false);
 
+    // --- Legit / stealth ---
+    private final BooleanSetting legit = bool("legit", "Режим Legit (плавный доворот + джиттер)", false);
+    private final NumberSetting rotSpeed = number("rotspeed", "Скорость доворота камеры (град/тик)", 8, 1, 30, 1);
+    private final NumberSetting jitter = number("jitter", "Случайная задержка атаки (макс. тики)", 3, 0, 10, 1);
+
     private final BooleanSetting spearOnly = bool("spear", "Spear Aura: only while holding a spear", false);
 
     private int ticksSinceAttack;
     private LivingEntity current;
+
+    private static final java.util.Random RANDOM = new java.util.Random();
 
     public KillAura() {
         super("killaura", "Kill Aura",
@@ -59,11 +66,19 @@ public class KillAura extends Feature {
         current = target;
         if (target == null) return;
 
-        if (rotate.get()) lookAt(player, target);
+        if (rotate.get()) {
+            if (legit.get()) lookAtSmooth(player, target, (float) rotSpeed.get());
+            else lookAt(player, target);
+        }
+
+        int effectiveDelay = delay.getInt();
+        if (legit.get() && jitter.getInt() > 0) {
+            effectiveDelay += RANDOM.nextInt(jitter.getInt() + 1);
+        }
 
         boolean ready = cooldown.get()
                 ? player.getAttackCooldownProgress(0.5f) >= 1.0f
-                : ticksSinceAttack >= delay.getInt();
+                : ticksSinceAttack >= effectiveDelay;
         if (!ready || !Combat.allow(mc, player, target)) return;
 
         ticksSinceAttack = 0;
@@ -141,5 +156,25 @@ public class KillAura extends Feature {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         player.setYaw((float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0));
         player.setPitch((float) -Math.toDegrees(Math.atan2(dy, horizontal)));
+    }
+
+    /** Плавный доворот: поворачивает камеру к цели не мгновенно, а с ограничением скорости (град/тик). */
+    private static void lookAtSmooth(ClientPlayerEntity player, LivingEntity target, float maxDegreesPerTick) {
+        Vec3d eye = player.getEyePos();
+        Vec3d to = target.getBoundingBox().getCenter();
+        double dx = to.x - eye.x;
+        double dy = to.y - eye.y;
+        double dz = to.z - eye.z;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float targetPitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+
+        float dyaw = MathHelper.wrapDegrees(targetYaw - player.getYaw());
+        float dpitch = MathHelper.wrapDegrees(targetPitch - player.getPitch());
+        float maxStep = Math.max(0.5f, maxDegreesPerTick);
+        dyaw = MathHelper.clamp(dyaw, -maxStep, maxStep);
+        dpitch = MathHelper.clamp(dpitch, -maxStep, maxStep);
+        player.setYaw(player.getYaw() + dyaw);
+        player.setPitch(player.getPitch() + dpitch);
     }
 }
