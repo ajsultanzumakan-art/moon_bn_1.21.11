@@ -21,32 +21,45 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Silent Aim: при нажатии атаки удар уходит в выбранную цель, а не туда, куда смотришь.
- * Камера не двигается (поэтому «silent»). Предназначен для тестов на NPC и манекенах (Armor Stand).
- * Удар выполняется тем же способом, что и в KillAura (interactionManager.attackEntity + swingHand).
+ * Silent Aim: автоматически выбирает цель и наносит удары, не поворачивая камеру игрока
+ * (поэтому «silent»). Работает как авто-атака: удар уходит в цель, даже если смотришь мимо.
+ * Категории целей (игроки, друзья, союзники, мобы, манекены) и задержка атаки настраиваются отдельно.
+ * Удар выполняется тем же способом, что и в KillAura (interactionManager.attackEntity + swingHand),
+ * но без какого-либо изменения углов камеры.
  */
 public class SilentAim extends Feature {
     private static SilentAim instance;
     private static boolean active;
     private static LivingEntity current;
 
+    // --- атака ---
+    private final BooleanSetting autoAttack = bool("autoattack", "Автоматическая атака", true);
+    private final BooleanSetting cooldown = bool("cooldown", "Учитывать кулдаун оружия", true);
+    private final NumberSetting delay = number("delay", "Задержка между атаками (тики)", 10, 1, 20, 1);
+
+    // --- выбор цели ---
     private final NumberSetting range = number("range", "Радиус обнаружения (блоки)", 4.0, 1.0, 8.0, 0.1);
     private final NumberSetting fov = number("fov", "Угол обзора (градусы)", 60, 10, 180, 5);
     private final NumberSetting priority = number("priority", "Приоритет: 1 к прицелу, 2 ближайшая, 3 меньше ХП", 1, 1, 3, 1);
     private final BooleanSetting players = bool("players", "Целиться в игроков", true);
+    private final BooleanSetting friends = bool("friends", "Целиться в друзей", false);
+    private final BooleanSetting allies = bool("allies", "Целиться в союзников (команда)", false);
     private final BooleanSetting hostile = bool("hostile", "Целиться в враждебных мобов", true);
     private final BooleanSetting passive = bool("passive", "Целиться в мирных мобов", false);
     private final BooleanSetting stands = bool("stands", "Целиться в манекены (Armor Stand)", true);
     private final BooleanSetting walls = bool("walls", "Игнорировать стены", false);
 
+    // --- индикатор ---
     private final BooleanSetting indicator = bool("indicator", "Показывать индикатор цели", true);
     private final NumberSetting indicatorStyle = number("istyle", "Индикатор: 1 рамка, 2 прицел, 3 точка", 1, 1, 3, 1);
     private final NumberSetting indicatorSize = number("isize", "Размер индикатора", 1.0, 0.5, 2.5, 0.1);
 
+    private int tickCooldown;
+
     public SilentAim() {
         super("silentaim", "Silent Aim",
-                "При нажатии атаки удар наносится по выбранной цели в радиусе и углу обзора, а не по тому, "
-                        + "куда ты смотришь. Камера не двигается. Подходит для тестов на NPC и манекенах.",
+                "Автоматически выбирает цель и наносит удары, не поворачивая камеру. "
+                        + "Категории целей и задержка атаки настраиваются отдельно.",
                 Category.SILENT);
         instance = this;
     }
@@ -68,20 +81,38 @@ public class SilentAim extends Feature {
     protected void onDisable() {
         active = false;
         current = null;
+        tickCooldown = 0;
     }
 
     @Override
     public void onTick(MinecraftClient mc) {
         ClientPlayerEntity player = mc.player;
-        if (!active || player == null || mc.world == null || mc.currentScreen != null || !player.isAlive()) {
+        if (!active || player == null || mc.world == null || mc.interactionManager == null) {
             current = null;
             return;
         }
+        if (mc.currentScreen != null || !player.isAlive() || player.isUsingItem()) {
+            current = null;
+            return;
+        }
+
+        tickCooldown++;
         current = findTarget(mc, player);
+        if (!autoAttack.get() || current == null) return;
+
+        boolean ready = cooldown.get()
+                ? player.getAttackCooldownProgress(0.5f) >= 1.0f
+                : tickCooldown >= delay.getInt();
+        if (!ready || !Combat.allow(mc, player, current)) return;
+
+        tickCooldown = 0;
+        mc.interactionManager.attackEntity(player, current);
+        player.swingHand(Hand.MAIN_HAND);
+        TargetHud.setTarget(current);
     }
 
     /**
-     * Вызывается из миксина перед обычным ударом. Возвращает true, если удар перенаправлен на цель.
+     * Вызывается из миксина перед обычным ударом (ручной режим). Возвращает true, если удар перенаправлен.
      */
     public static boolean tryRedirect(MinecraftClient mc) {
         if (!active || instance == null || mc.player == null || mc.world == null || mc.interactionManager == null) {
@@ -134,7 +165,9 @@ public class SilentAim extends Feature {
         if (entity == self || !entity.isAlive()) return false;
         if (entity instanceof ArmorStandEntity) return instance.stands.get();
         if (entity instanceof PlayerEntity other) {
-            if (Friends.protects(other) || Teams.protects(self, other) || AntiBot.isBot(other)) return false;
+            if (AntiBot.isBot(other)) return false;
+            if (Friends.protects(other) && !instance.friends.get()) return false;
+            if (Teams.protects(self, other) && !instance.allies.get()) return false;
             return instance.players.get() && !other.isSpectator();
         }
         if (entity instanceof Monster) return instance.hostile.get();
