@@ -2,6 +2,7 @@ package com.moonbn.module.impl;
 
 import com.moonbn.module.Category;
 import com.moonbn.module.Feature;
+import com.moonbn.module.setting.BooleanSetting;
 import com.moonbn.module.setting.NumberSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;

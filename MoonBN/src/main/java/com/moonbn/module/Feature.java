@@ -1,6 +1,7 @@
 package com.moonbn.module;
 
 import com.moonbn.module.setting.BooleanSetting;
+import com.moonbn.module.setting.ColorSetting;
 import com.moonbn.module.setting.NumberSetting;
 import com.moonbn.module.setting.Setting;
 import net.minecraft.client.MinecraftClient;

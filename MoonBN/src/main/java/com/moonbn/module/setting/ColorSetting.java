@@ -1,9 +1,6 @@
 package com.moonbn.module.setting;
 
-import net.fabricmc.api.Environment;
-
 /** Цветовая настройка. */
-@Environment(Environment.CLIENT)
 public class ColorSetting extends Setting {
     private int color;
 
