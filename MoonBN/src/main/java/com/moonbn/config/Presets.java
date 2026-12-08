@@ -269,7 +269,7 @@ public final class Presets {
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 4);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -285,7 +285,7 @@ public final class Presets {
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -327,7 +327,7 @@ public final class Presets {
             case "pveperformance" -> {
                 enabled = List.of("friends", "autoeat", "autotool", "autoarmor", "autosprint", "esp", "watermark",
                         "notifications", "theme", "targethud", "potionhud");
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -377,7 +377,7 @@ public final class Presets {
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -401,17 +401,17 @@ public final class Presets {
             case "visualspurple" -> {
                 enabled = List.of("friends", "esp", "nametags", "minimap", "watermark", "notifications", "theme",
                         "targethud", "potionhud", "fullbright", "modulelist", "chinahat", "breadcrumbs");
-                bool("theme", "accent", 1); // Purple theme
+                bool("theme", "accent", true); // Purple theme
             }
             case "visualsdark" -> {
                 enabled = List.of("friends", "esp", "nametags", "minimap", "watermark", "notifications", "theme",
                         "targethud", "potionhud", "fullbright", "modulelist", "chinahat", "breadcrumbs");
-                bool("theme", "accent", 2); // Dark theme
+                bool("theme", "accent", true); // Dark theme
             }
             case "visualsrgb" -> {
                 enabled = List.of("friends", "esp", "nametags", "minimap", "watermark", "notifications", "theme",
                         "targethud", "potionhud", "fullbright", "modulelist", "chinahat", "breadcrumbs");
-                bool("theme", "accent", 3); // RGB theme
+                bool("theme", "accent", true); // RGB theme
             }
             case "visualsclean" -> {
                 enabled = List.of("friends", "esp", "nametags", "watermark", "notifications", "theme", "targethud");
@@ -441,7 +441,7 @@ public final class Presets {
                 bool("maceaura", "lowesthp", true);
                 bool("elytraboost", "inventory", true);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -471,7 +471,7 @@ public final class Presets {
                 bool("killaura", "camera", false);
                 num("killaura", "range", 3.0);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -514,7 +514,7 @@ public final class Presets {
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
                 bool("autototem", "health", true);
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -522,7 +522,7 @@ public final class Presets {
             case "fpsmax" -> {
                 enabled = List.of("friends", "fpsboost", "autosprint", "watermark", "notifications", "theme",
                         "targethud", "potionhud");
-                bool("fpsboost", "profile", 1);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -531,7 +531,7 @@ public final class Presets {
             case "lowend" -> {
                 enabled = List.of("friends", "fpsboost", "autosprint", "watermark", "notifications", "theme",
                         "targethud", "potionhud");
-                bool("fpsboost", "profile", 2);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
@@ -540,7 +540,7 @@ public final class Presets {
             case "mobile" -> {
                 enabled = List.of("friends", "fpsboost", "autosprint", "esp", "watermark", "notifications", "theme",
                         "targethud", "potionhud", "fullbright");
-                bool("fpsboost", "profile", 3);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
