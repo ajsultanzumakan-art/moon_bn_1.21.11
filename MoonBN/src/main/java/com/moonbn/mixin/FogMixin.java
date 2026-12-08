@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
 @Mixin(FogRenderer.class)
+public class FogMixin {
+
     @Inject(method = "applyFog", at = @At("HEAD"), cancellable = true, require = 0)
     private static Vector4f moonbn$fog(Camera camera, int viewDistance, RenderTickCounter renderTickCounter, float p_151901_, ClientWorld clientWorld, float p_151903_, CallbackInfoReturnable<Vector4f> cir) {
         if (NoFog.active()) {
@@ -22,3 +25,4 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
         }
         return null;
     }
+}
