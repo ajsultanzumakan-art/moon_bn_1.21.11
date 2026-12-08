@@ -168,7 +168,20 @@ public final class ConfigManager {
         }
     }
 
-    public static boolean applyReady(String id) {
+    public static boolean applyVanillaCompatibility() {
+        // Отключаем все функции, кроме базовых худов
+        for (Feature f : FeatureManager.all()) {
+            if (f.getId().equals("friends") || f.getId().equals("notifications") || f.getId().equals("theme")) {
+                f.setEnabledSilently(true);
+            } else {
+                f.setEnabledSilently(false);
+            }
+        }
+        Config.save();
+        return true;
+    }
+
+    public static void applyReady(String id) {
         switch (id) {
             case "phone" -> {
                 on("fpsboost", true);
@@ -186,6 +199,9 @@ public final class ConfigManager {
             }
             case "survival" -> {
                 for (String f : new String[]{"autoeat", "autotool", "armorhud", "fullbright"}) on(f, true);
+            }
+            case "vanilla" -> {
+                applyVanillaCompatibility();
             }
             default -> {
                 return false;
