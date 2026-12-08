@@ -23,10 +23,6 @@ public final class Presets {
                     "Авто-кристалл, Авто-тотем, Авто-броня, ESP, метки и худы. Без КиллАуры и булавы."),
             new Preset("mace", "Булава и элитра",
                     "Булава-аура, Элитра-буст, Авто-тотем, Авто-броня, ESP, метки и худы."),
-            new Preset("view", "Обзор",
-                    "Без боевых функций: ESP, метки, мини-карта, худы, ватермарк, фулбрайт."),
-            new Preset("min", "Минимум",
-                    "Почти всё выключено: только друзья, уведомления, тема и Таргет худ."),
             new Preset("legit", "Legit",
                     "Базовый легит: авто-спринт, авто-еда, авто-инструмент, ESP, метки, худы, тема. Без боевых функций."),
             new Preset("legitpvp", "Legit PvP",
@@ -79,20 +75,14 @@ public final class Presets {
                     "Чистый визуал: минимальные элементы, без лишнего."),
             new Preset("macepvp", "Mace PvP",
                     "Булава-аура, Элитра-буст, AutoTotem, AutoArmor, AutoSwap, AutoSprint, ESP, метки, худы."),
-            new Preset("macevisuals", "Mace Visuals",
-                    "Булава + визуалы: ChinaHat, Hitmarker, HitSound, Breadcrumbs."),
             new Preset("maceperformance", "Mace Performance",
                     "Максимальная производительность для булавы: Low FPS, минимальные визуалы."),
             new Preset("spearpvp", "Spear PvP",
                     "Копье-аура, AutoTotem, AutoArmor, AutoSwap, AutoSprint, ESP, метки, худы."),
-            new Preset("spearvisuals", "Spear Visuals",
-                    "Копье + визуалы: ChinaHat, Hitmarker, HitSound, Breadcrumbs."),
             new Preset("spearperformance", "Spear Performance",
                     "Максимальная производительность для копья: Low FPS, минимальные визуалы."),
             new Preset("crystalpvp", "Crystal PvP",
                     "Авто-кристалл, AutoTotem, AutoArmor, AutoSwap, AutoSprint, ESP, метки, худы."),
-            new Preset("crystalvisuals", "Crystal Visuals",
-                    "Кристаллы + визуалы: ChinaHat, Hitmarker, HitSound, Breadcrumbs."),
             new Preset("crystalhud", "Crystal HUD",
                     "Кристаллы с акцентом на HUD: CPS, KeyStrokes, SessionStats, ModuleList, TargetHud."),
             new Preset("crystalperformance", "Crystal Performance",
@@ -106,9 +96,7 @@ public final class Presets {
             new Preset("custom", "CUSTOM",
                     "Пользовательский конфиг: настройте всё вручную."),
             new Preset("default", "DEFAULT",
-                    "Конфиг по умолчанию: базовые настройки."),
-            new Preset("vanilla", "Vanilla Compatibility",
-                    "Совместимость с ваниллой: все функции отключены, только базовые худы.")
+                    "Конфиг по умолчанию: базовые настройки.")
     );
 
     /** Коды конфигов: 8 символов (латиница и цифры), регистр не важен. */
@@ -118,8 +106,6 @@ public final class Presets {
         CODES.put("MOON7X4K", "hvh");
         CODES.put("CRYS8M2P", "crystal");
         CODES.put("MACE3Q9L", "mace");
-        CODES.put("VIEW2N9Q", "view");
-        CODES.put("MINI5R3D", "min");
         CODES.put("LEGIT1A2B", "legit");
         CODES.put("LPVP3C4D", "legitpvp");
         CODES.put("LVIS5E6F", "legitvisual");
@@ -146,13 +132,10 @@ public final class Presets {
         CODES.put("VISR5V6W7", "visualsrgb");
         CODES.put("VISC8X9Y0", "visualsclean");
         CODES.put("MACE1Z2A3", "macepvp");
-        CODES.put("MACE4B5C6", "macevisuals");
         CODES.put("MACE7D8E9", "maceperformance");
         CODES.put("SPEA0F1G2", "spearpvp");
-        CODES.put("SPEA3H4I5", "spearvisuals");
         CODES.put("SPEA6J7K8", "spearperformance");
         CODES.put("CRYP9L0M1", "crystalpvp");
-        CODES.put("CRYV2N3O4", "crystalvisuals");
         CODES.put("CRYH5P6Q7", "crystalhud");
         CODES.put("CRYP8R9S0", "crystalperformance");
         CODES.put("FPSM1T2U3", "fpsmax");
@@ -160,7 +143,6 @@ public final class Presets {
         CODES.put("MOBI7X8Y9", "mobile");
         CODES.put("CUST0Z1A2", "custom");
         CODES.put("DEFB3C4D5", "default");
-        CODES.put("VANI6E7F8", "vanilla");
     }
 
     private Presets() {}
