@@ -9,7 +9,8 @@
     "VelocityMixin",
     "SkinMixin",
     "TotemPopMixin",
-    "SilentAimMixin"
+    "SilentAimMixin",
+    "FogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

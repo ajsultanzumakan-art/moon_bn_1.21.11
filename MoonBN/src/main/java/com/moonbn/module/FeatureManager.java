@@ -102,6 +102,13 @@ import com.moonbn.module.impl.Theme;
 import com.moonbn.module.impl.Tracers;
 import com.moonbn.module.impl.TriggerBot;
 import com.moonbn.module.impl.Watermark;
+import com.moonbn.module.impl.NoFire;
+import com.moonbn.module.impl.LowFire;
+import com.moonbn.module.impl.NoFog;
+import com.moonbn.module.impl.LowFog;
+import com.moonbn.module.impl.NoWeather;
+import com.moonbn.module.impl.NoParticles;
+import com.moonbn.module.impl.LowParticles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -139,6 +146,13 @@ public final class FeatureManager {
         FEATURES.add(new HitParticles());
         FEATURES.add(new AirParticles());
         FEATURES.add(new Esp());
+        FEATURES.add(new NoFire());
+        FEATURES.add(new LowFire());
+        FEATURES.add(new NoFog());
+        FEATURES.add(new LowFog());
+        FEATURES.add(new NoWeather());
+        FEATURES.add(new NoParticles());
+        FEATURES.add(new LowParticles());
         // 1.21.11: отключено до переписывания 3D-рендера: Freecam
         FEATURES.add(new Minimap());
         FEATURES.add(new Notifications());
