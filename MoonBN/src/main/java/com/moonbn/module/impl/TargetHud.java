@@ -26,6 +26,10 @@ public class TargetHud extends Feature {
         targetTime = (int) System.currentTimeMillis();
     }
 
+    public static void clear() {
+        target = null;
+    }
+
     public static LivingEntity current(int seconds) {
         if (target == null) return null;
         long now = System.currentTimeMillis();
@@ -50,7 +54,7 @@ public class TargetHud extends Feature {
     private final NumberSetting offsetX = number("offsetx", "Смещение X", 0, -1000, 1000, 10);
     private final NumberSetting offsetY = number("offsety", "Смещение Y", 0, -1000, 1000, 10);
     private final NumberSetting opacity = number("opacity", "Прозрачность (%)", 90, 0, 100, 5);
-    private final ColorSetting barColor = color("barcolor", "Цвет полосы здоровья", 0, 255, 150);
+    private final ColorSetting barColor = new ColorSetting("barcolor", "Цвет полосы здоровья", 0xFF00FF96);
 
     private long appearedAt;
     private float shownHealth = 20f;
@@ -73,7 +77,7 @@ public class TargetHud extends Feature {
     public void onRender(MinecraftClient mc, DrawContext ctx, float tickDelta) {
         if (!enabled.get() || target == null || mc.player == null) return;
         long now = System.currentTimeMillis();
-        if (now - targetTime > 4000) { clear(); return; }
+        if (now - targetTime > 4000) { target = null; return; }
 
         LivingEntity t = target;
         float hp = t.getHealth();
