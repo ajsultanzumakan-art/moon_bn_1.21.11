@@ -28,12 +28,18 @@ public class FpsBoost extends Feature {
     private record Profile(int view, int sim, int particles, int graphics, int clouds, boolean shadows,
                            boolean bob, boolean ao, double entities, int blend, int mip) {}
 
+    private static final Profile ULTRA = new Profile(3, 3, 2, 0, 0, false, false, false, 0.4, 0, 0);
+    private static final Profile EXTREME = new Profile(4, 4, 2, 0, 0, false, false, false, 0.45, 0, 0);
     private static final Profile MAX = new Profile(6, 5, 2, 0, 0, false, false, false, 0.5, 0, 0);
     private static final Profile BALANCE = new Profile(10, 8, 1, 0, 1, false, true, true, 0.75, 1, 2);
     private static final Profile PHONE = new Profile(4, 4, 2, 0, 0, false, false, false, 0.5, 0, 0);
     private static final Profile QUALITY = new Profile(16, 12, 0, 1, 2, true, true, true, 1.0, 3, 4);
 
-    private final NumberSetting profile = number("profile", "Профиль: 1 Максимальный FPS, 2 Баланс, 3 Качество, 4 Телефон (самый лёгкий)", 2, 1, 4, 1);
+    private final NumberSetting profile = number("profile", "Профиль: 1 Ultra, 2 Extreme, 3 Mobile, 4 Balanced, 5 Quality, 6 Custom", 4, 1, 6, 1);
+    private final NumberSetting customView = number("customview", "Custom: дальность (чанки)", 8, 3, 16, 1);
+    private final NumberSetting customParticles = number("customparticles", "Custom: частицы (0 все, 1 меньше, 2 минимум)", 1, 0, 2, 1);
+    private final BooleanSetting customShadows = bool("customshadows", "Custom: тени", false);
+    private final BooleanSetting customClouds = bool("customclouds", "Custom: облака", false);
     private final BooleanSetting distance = bool("distance", "Менять дальность прорисовки и симуляции", true);
     private final BooleanSetting effects = bool("effects", "Менять частицы и облака", true);
     private final BooleanSetting graphics = bool("graphics", "Менять качество графики, освещение и тени", true);
@@ -47,6 +53,7 @@ public class FpsBoost extends Feature {
 
     private static boolean applied;
     private static int adaptiveView = -1;
+    private static double adaptiveEntity = -1;
     private static double avgFps = 60.0;
     private static boolean lowFps;
     private int sampleTick;
@@ -70,9 +77,12 @@ public class FpsBoost extends Feature {
 
     private Profile current() {
         return switch (profile.getInt()) {
-            case 1 -> MAX;
-            case 3 -> QUALITY;
-            case 4 -> PHONE;
+            case 1 -> ULTRA;
+            case 2 -> EXTREME;
+            case 3 -> PHONE;
+            case 5 -> QUALITY;
+            case 6 -> new Profile(customView.getInt(), Math.max(3, customView.getInt() - 1), customParticles.getInt(),
+                    0, customClouds.get() ? 1 : 0, customShadows.get(), false, false, 0.75, 1, 2);
             default -> BALANCE;
         };
     }
@@ -230,6 +240,20 @@ public class FpsBoost extends Feature {
             adaptiveView = now;
             mc.options.getViewDistance().setValue(now);
         }
+
+        // при просадках дополнительно снижаем дальность отрисовки сущностей
+        if (entities.get()) {
+            double base = current().entities();
+            double min = Math.max(0.2, base * 0.5);
+            if (adaptiveEntity < 0) adaptiveEntity = base;
+            double e = adaptiveEntity;
+            if (lowFps && e > min) e -= 0.05;
+            else if (!lowFps && e < base) e += 0.05;
+            if (Math.abs(e - adaptiveEntity) > 0.001) {
+                adaptiveEntity = e;
+                mc.options.getEntityDistanceScaling().setValue(e);
+            }
+        }
     }
 
     /** Множитель дальности для ESP, стрелок и линий Moon BN: при включённой оптимизации они считаются реже и ближе. */
@@ -237,11 +261,27 @@ public class FpsBoost extends Feature {
         FpsBoost self = Combat.feature("fpsboost", FpsBoost.class);
         if (self == null || !self.isEnabled() || !self.lite.get()) return 1.0;
         double base = switch (self.profile.getInt()) {
-            case 1 -> 0.6;
-            case 4 -> 0.45;
-            case 2 -> 0.8;
-            default -> 1.0;
+            case 1, 2 -> 0.5;
+            case 3 -> 0.45;
+            case 4 -> 0.8;
+            case 5 -> 1.0;
+            default -> 0.7;
         };
         return lowFps ? base * 0.7 : base;
+    }
+
+    /** Текущий средний FPS (для HUD и мониторинга). */
+    public static double fps() {
+        return avgFps;
+    }
+
+    /** Время кадра в миллисекундах (для HUD и мониторинга). */
+    public static double frameTime() {
+        return avgFps > 0 ? 1000.0 / avgFps : 0.0;
+    }
+
+    /** Включена ли адаптивная подстройка и идёт ли просадка (для других модулей). */
+    public static boolean dropping() {
+        return lowFps;
     }
 }
