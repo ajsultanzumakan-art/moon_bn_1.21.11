@@ -31,6 +31,9 @@ import java.util.Locale;
 public class GridMenuScreen extends Screen {
     private static final String[] TITLES = {"Combat", "Movement", "Visuals", "Player", "Combat HUD", "Miscellaneous"};
 
+    private static final int MOON_ACCENT = 0xFF8B5CF6;
+    private static final int MOON_ACCENT_HOVER = 0xFF9D75F8;
+    private static final int MOON_ACCENT_TEXT = 0xFFB794FF;
     private static final int MENU_BG = 0xF0111016;
     private static final int MENU_BORDER = 0x30FFFFFF;
     private static final int COL_BG = 0xED110E14;
@@ -47,6 +50,9 @@ public class GridMenuScreen extends Screen {
     private static final int PICK_ON = 0xFF743B5A;
     private static final int TEXT = 0xFFDDDDDD;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int CARD_BG = 0x20FFFFFF;
+    private static final int CARD_BORDER = 0x30FFFFFF;
+    private static final int CARD_HOVER = 0x30FFFFFF;
 
     private static final int COLS = 6;
     private static final int ITEM_H = 17;
