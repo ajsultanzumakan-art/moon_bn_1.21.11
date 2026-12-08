@@ -17,7 +17,8 @@ public abstract class FogMixin {
 
     @Inject(method = "applyFog", at = @At("HEAD"), cancellable = true, require = 0)
     private static Vector4f moonbn$fog(Camera camera, int viewDistance, RenderTickCounter renderTickCounter, float p_151901_, ClientWorld clientWorld, float p_151903_, CallbackInfoReturnable<Vector4f> cir) {
-        if (clientWorld.getWeatherType().isClear()) {
+        // Проверка погоды в 1.21.11: используем isRaining() и isThundering()
+        if (!clientWorld.isRaining() && !clientWorld.isThundering()) {
             cir.setReturnValue(new Vector4f(0.0f, 0.0f, 0.0f, 0.0f));
             cir.cancel();
         } else {
@@ -28,6 +29,6 @@ public abstract class FogMixin {
             Vector4f fogColor = new Vector4f(1.0f, 1.0f, 1.0f, alpha);
             cir.setReturnValue(fogColor);
         }
-        return Vector4f.ZERO;
+        return new Vector4f(0.0f, 0.0f, 0.0f, 0.0f);
     }
 }
