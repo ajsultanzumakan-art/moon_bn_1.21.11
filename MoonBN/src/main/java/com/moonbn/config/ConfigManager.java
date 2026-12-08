@@ -9,6 +9,8 @@ import com.moonbn.hw.HwData;
 import com.moonbn.module.Category;
 import com.moonbn.module.Feature;
 import com.moonbn.module.FeatureManager;
+import com.moonbn.module.setting.ColorSetting;
+import com.moonbn.module.setting.Setting;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -71,6 +73,10 @@ public final class ConfigManager {
             root.addProperty("buyCommand", HwData.buyCommand);
             root.add("buy", GSON.toJsonTree(HwData.BUY));
         }
+        // Добавляем бинды, цвета и позиции HUD
+        root.add("binds", exportBinds());
+        root.add("colors", exportColors());
+        root.add("hudPositions", exportHudPositions());
         return root;
     }
 
@@ -114,6 +120,9 @@ public final class ConfigManager {
             if (items != null) HwData.BUY.addAll(items);
             HwData.save();
         }
+        if (root.has("binds")) importBinds(root.getAsJsonObject("binds"));
+        if (root.has("colors")) importColors(root.getAsJsonObject("colors"));
+        if (root.has("hudPositions")) importHudPositions(root.getAsJsonObject("hudPositions"));
         Config.save();
     }
 
@@ -207,8 +216,104 @@ public final class ConfigManager {
         return out;
     }
 
-    public static void importText(String name, String text) throws IOException {
-        JsonParser.parseString(text).getAsJsonObject(); // проверяем, что это корректный JSON-объект
-        Files.writeString(file(name), text, StandardCharsets.UTF_8);
+    public static void autoSave(String name) {
+        try {
+            save(name, "все");
+        } catch (IOException e) {
+            System.err.println("[moon_bn] Автосохранение не удалось: " + e.getMessage());
+        }
+    }
+
+    public static String applyCode(String code) {
+        return Presets.applyCode(code);
+    }
+
+    public static boolean switchProfile(String name) {
+        try {
+            load(name);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** Сохраняет бинды всех функций в JSON. */
+    public static JsonObject exportBinds() {
+        JsonObject binds = new JsonObject();
+        for (Feature f : FeatureManager.all()) {
+            binds.addProperty(f.getId(), f.getKey());
+        }
+        return binds;
+    }
+
+    /** Загружает бинды из JSON. */
+    public static void importBinds(JsonObject binds) {
+        for (Feature f : FeatureManager.all()) {
+            if (binds.has(f.getId())) {
+                f.setKey(binds.get(f.getId()).getAsInt());
+            }
+        }
+    }
+
+    /** Сохраняет цвета всех функций в JSON. */
+    public static JsonObject exportColors() {
+        JsonObject colors = new JsonObject();
+        for (Feature f : FeatureManager.all()) {
+            for (Setting s : f.getSettings()) {
+                if (s instanceof ColorSetting c) {
+                    colors.addProperty(f.getId() + ":" + s.getId(), c.get());
+                }
+            }
+        }
+        return colors;
+    }
+
+    /** Загружает цвета из JSON. */
+    public static void importColors(JsonObject colors) {
+        for (Feature f : FeatureManager.all()) {
+            for (Setting s : f.getSettings()) {
+                if (s instanceof ColorSetting c) {
+                    String key = f.getId() + ":" + s.getId();
+                    if (colors.has(key)) {
+                        c.set(colors.get(key).getAsInt());
+                    }
+                }
+            }
+        }
+    }
+
+    /** Сохраняет расположение HUD (только movable элементы). */
+    public static JsonObject exportHudPositions() {
+        JsonObject positions = new JsonObject();
+        for (Feature f : FeatureManager.all()) {
+            if (f.isMovable()) {
+                int[] bounds = f.getHudBounds();
+                if (bounds != null) {
+                    JsonObject pos = new JsonObject();
+                    pos.addProperty("x", bounds[0]);
+                    pos.addProperty("y", bounds[1]);
+                    pos.addProperty("w", bounds[2]);
+                    pos.addProperty("h", bounds[3]);
+                    positions.add(f.getId(), pos);
+                }
+            }
+        }
+        return positions;
+    }
+
+    /** Загружает расположение HUD из JSON. */
+    public static void importHudPositions(JsonObject positions) {
+        for (Feature f : FeatureManager.all()) {
+            if (f.isMovable() && positions.has(f.getId())) {
+                JsonObject pos = positions.getAsJsonObject(f.getId());
+                int x = pos.get("x").getAsInt();
+                int y = pos.get("y").getAsInt();
+                // Используем moveBy для смещения
+                int[] bounds = f.getHudBounds();
+                if (bounds != null) {
+                    f.moveBy(x - bounds[0], y - bounds[1]);
+                }
+            }
+        }
     }
 }
