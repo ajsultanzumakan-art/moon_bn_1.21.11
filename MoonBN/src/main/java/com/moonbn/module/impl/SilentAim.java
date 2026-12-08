@@ -163,7 +163,10 @@ public class SilentAim extends Feature {
             double score = switch (instance.priority.getInt()) {
                 case 2 -> distance;
                 case 3 -> living.getHealth() + living.getAbsorptionAmount();
-                default -> angle;
+                default -> {
+                    double angle = Combat.angleTo(player, living.getBoundingBox().getCenter());
+                    yield angle;
+                }
             };
             if (score < bestScore || (score == bestScore && distance < bestDistance)) {
                 best = living;

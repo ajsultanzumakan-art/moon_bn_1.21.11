@@ -27,6 +27,12 @@ public abstract class Feature {
         this.category = category;
     }
 
+    protected ColorSetting color(String id, String name, int def) {
+        ColorSetting s = new ColorSetting(id, name, def);
+        settings.add(s);
+        return s;
+    }
+
     protected BooleanSetting bool(String id, String name, boolean def) {
         BooleanSetting s = new BooleanSetting(id, name, def);
         settings.add(s);

@@ -26,8 +26,15 @@ public class TargetHud extends Feature {
         targetTime = (int) System.currentTimeMillis();
     }
 
-    public static void clear() {
-        target = null;
+    public static LivingEntity current(int seconds) {
+        if (target == null) return null;
+        long now = System.currentTimeMillis();
+        if (now - targetTime > seconds * 1000L) { clear(); return null; }
+        return target;
+    }
+
+    public static LivingEntity current(double seconds) {
+        return current((int) seconds);
     }
 
     private final BooleanSetting enabled = bool("enabled", "Включить TargetHUD", true);

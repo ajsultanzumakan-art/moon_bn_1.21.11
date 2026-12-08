@@ -298,6 +298,17 @@ public final class ConfigManager {
         }
     }
 
+    /** Импортирует конфигурацию из текста JSON (из файла или буфера обмена). */
+    public static void importText(String configText, String clipboardText) {
+        try {
+            JsonObject root = JsonParser.parseString(configText).getAsJsonObject();
+            apply(configText);
+            Config.save();
+        } catch (Exception e) {
+            System.err.println("[moon_bn] Импорт конфигурации не удался: " + e.getMessage());
+        }
+    }
+
     /** Сохраняет расположение HUD (только movable элементы). */
     public static JsonObject exportHudPositions() {
         JsonObject positions = new JsonObject();
