@@ -181,7 +181,7 @@ public final class ConfigManager {
         return true;
     }
 
-    public static void applyReady(String id) {
+    public static boolean applyReady(String id) {
         switch (id) {
             case "phone" -> {
                 on("fpsboost", true);

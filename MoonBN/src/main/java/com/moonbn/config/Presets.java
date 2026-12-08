@@ -221,13 +221,12 @@ public final class Presets {
             case "legitlowfps" -> {
                 enabled = List.of("friends", "fpsboost", "autosprint", "esp", "watermark", "notifications", "theme",
                         "targethud", "potionhud", "fullbright");
-                bool("fpsboost", "profile", 4);
+                bool("fpsboost", "profile", true);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
                 bool("esp", "healthesp", false);
                 bool("esp", "players", true);
             }
-            case "legitcustom" -> {
                 enabled = List.of("friends", "notifications", "theme", "targethud", "modulelist");
             }
             case "pvp" -> {
@@ -241,7 +240,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "pvpadvanced" -> {
                 enabled = List.of("friends", "killaura", "silentaim", "aimassist", "criticals", "velocity", "hitselect",
@@ -255,7 +254,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "pvpmobile" -> {
                 enabled = List.of("friends", "killaura", "autocrystal", "autototem", "autoarmor", "autoswap",
@@ -268,7 +267,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 4);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
@@ -284,7 +283,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 1);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
@@ -303,7 +302,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "pve" -> {
                 enabled = List.of("friends", "autoeat", "autotool", "autoarmor", "autosprint", "esp", "nametags",
@@ -345,7 +344,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "hvhvisuals" -> {
                 enabled = List.of("friends", "killaura", "maceaura", "autocrystal", "autototem", "autoarmor",
@@ -361,7 +360,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "hvhperformance" -> {
                 enabled = List.of("friends", "killaura", "maceaura", "autocrystal", "autototem", "autoarmor",
@@ -376,7 +375,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 1);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
@@ -423,7 +422,7 @@ public final class Presets {
                 bool("maceaura", "air", true);
                 bool("maceaura", "lowesthp", true);
                 bool("elytraboost", "inventory", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "macevisuals" -> {
                 enabled = List.of("friends", "maceaura", "elytraboost", "autototem", "autoarmor", "autoswap",
@@ -432,7 +431,7 @@ public final class Presets {
                 bool("maceaura", "air", true);
                 bool("maceaura", "lowesthp", true);
                 bool("elytraboost", "inventory", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "maceperformance" -> {
                 enabled = List.of("friends", "maceaura", "elytraboost", "autototem", "autoarmor", "autoswap",
@@ -440,7 +439,7 @@ public final class Presets {
                 bool("maceaura", "air", true);
                 bool("maceaura", "lowesthp", true);
                 bool("elytraboost", "inventory", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 1);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
@@ -453,7 +452,7 @@ public final class Presets {
                 bool("killaura", "lowesthp", true);
                 bool("killaura", "camera", false);
                 num("killaura", "range", 3.0);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "spearvisuals" -> {
                 enabled = List.of("friends", "killaura", "autototem", "autoarmor", "autoswap", "autosprint",
@@ -462,7 +461,7 @@ public final class Presets {
                 bool("killaura", "lowesthp", true);
                 bool("killaura", "camera", false);
                 num("killaura", "range", 3.0);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "spearperformance" -> {
                 enabled = List.of("friends", "killaura", "autototem", "autoarmor", "autoswap", "autosprint",
@@ -470,7 +469,7 @@ public final class Presets {
                 bool("killaura", "lowesthp", true);
                 bool("killaura", "camera", false);
                 num("killaura", "range", 3.0);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 1);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
@@ -484,7 +483,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "crystalvisuals" -> {
                 enabled = List.of("friends", "autocrystal", "autototem", "autoarmor", "autoswap", "autosprint",
@@ -494,7 +493,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "crystalhud" -> {
                 enabled = List.of("friends", "autocrystal", "autototem", "autoarmor", "autoswap", "autosprint",
@@ -504,7 +503,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
             }
             case "crystalperformance" -> {
                 enabled = List.of("friends", "autocrystal", "autototem", "autoarmor", "autoswap", "autosprint",
@@ -513,7 +512,7 @@ public final class Presets {
                 bool("autocrystal", "onplaced", true);
                 bool("autocrystal", "search", true);
                 bool("autoarmor", "elytra", true);
-                bool("autototem", "health", 0);
+                bool("autototem", "health", true);
                 bool("fpsboost", "profile", 1);
                 bool("fpsboost", "adaptive", true);
                 bool("esp", "outlineesp", false);
