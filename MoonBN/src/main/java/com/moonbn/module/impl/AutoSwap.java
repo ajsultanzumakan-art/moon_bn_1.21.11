@@ -25,6 +25,13 @@ public class AutoSwap extends Feature {
     private final NumberSetting item = number("item",
             "Второй предмет без названия (1 голова, 2 золотое яблоко, 3 щит, 4 зачарованное яблоко)", 1, 1, 4, 1);
     private final NumberSetting health = number("health", "Возвращать тотем при ХП ниже (0 = выкл)", 0, 0, 20, 1);
+    private final BooleanSetting radialMenu = bool("radial", "Радиальное меню (плавное открытие/закрытие)", true);
+    private final NumberSetting radialSize = number("radialsize", "Размер радиального меню (%)", 100, 50, 200, 5);
+    private final NumberSetting radialOpacity = number("radialopacity", "Прозрачность радиального меню (%)", 85, 10, 100, 5);
+    private final NumberSetting radialX = number("radialx", "Расположение X (%)", 50, 0, 100, 1);
+    private final NumberSetting radialY = number("radialy", "Расположение Y (%)", 50, 0, 100, 1);
+    private final BooleanSetting radialSmooth = bool("radialsmooth", "Плавное открытие/закрытие", true);
+    private final NumberSetting radialDuration = number("radialduration", "Длительность анимации (мс)", 200, 50, 500, 10);
 
     private int cooldown;
 
