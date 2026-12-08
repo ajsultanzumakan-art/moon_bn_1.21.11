@@ -227,6 +227,7 @@ public final class Presets {
                 bool("esp", "healthesp", false);
                 bool("esp", "players", true);
             }
+            case "legitcustom" -> {
                 enabled = List.of("friends", "notifications", "theme", "targethud", "modulelist");
             }
             case "pvp" -> {
