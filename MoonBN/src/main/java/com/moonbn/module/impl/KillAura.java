@@ -149,7 +149,7 @@ public class KillAura extends Feature {
 
     private static void lookAt(ClientPlayerEntity player, LivingEntity target) {
         Vec3d eye = player.getEyePos();
-        Vec3d to = target.getBoundingBox().getCenter();
+        Vec3d to = Humanizer.aimPoint(target);
         double dx = to.x - eye.x;
         double dy = to.y - eye.y;
         double dz = to.z - eye.z;
@@ -161,7 +161,7 @@ public class KillAura extends Feature {
     /** Плавный доворот: поворачивает камеру к цели не мгновенно, а с ограничением скорости (град/тик). */
     private static void lookAtSmooth(ClientPlayerEntity player, LivingEntity target, float maxDegreesPerTick) {
         Vec3d eye = player.getEyePos();
-        Vec3d to = target.getBoundingBox().getCenter();
+        Vec3d to = Humanizer.aimPoint(target);
         double dx = to.x - eye.x;
         double dy = to.y - eye.y;
         double dz = to.z - eye.z;
@@ -171,7 +171,7 @@ public class KillAura extends Feature {
 
         float dyaw = MathHelper.wrapDegrees(targetYaw - player.getYaw());
         float dpitch = MathHelper.wrapDegrees(targetPitch - player.getPitch());
-        float maxStep = Math.max(0.5f, maxDegreesPerTick);
+        float maxStep = Math.max(0.5f, Humanizer.rotStep(maxDegreesPerTick));
         dyaw = MathHelper.clamp(dyaw, -maxStep, maxStep);
         dpitch = MathHelper.clamp(dpitch, -maxStep, maxStep);
         player.setYaw(player.getYaw() + dyaw);

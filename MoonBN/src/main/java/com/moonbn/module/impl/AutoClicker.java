@@ -12,6 +12,7 @@ import net.minecraft.util.Hand;
 /** Автокликер: пока держишь кнопку атаки и целишься в существо, бьёт с заданной частотой. */
 public class AutoClicker extends Feature {
     private final NumberSetting cps = number("cps", "Ударов в секунду", 8, 1, 20, 1);
+    private final NumberSetting cpsJitter = number("cpsjitter", "Разброс CPS (±)", 2, 0, 8, 1);
     private final BooleanSetting cooldown = bool("cooldown", "Ждать перезарядку оружия вместо частоты", true);
     private final BooleanSetting holdOnly = bool("hold", "Только при зажатой кнопке атаки", true);
     private final BooleanSetting players = bool("players", "Бить игроков", true);
@@ -46,7 +47,7 @@ public class AutoClicker extends Feature {
         if (cooldown.get()) {
             if (player.getAttackCooldownProgress(0.5f) < 1.0f) return;
         } else {
-            accumulated += cps.get() / 20.0;
+            accumulated += Humanizer.cpsJitter(cps.get(), cpsJitter.get()) / 20.0;
             if (accumulated < 1.0) return;
             accumulated -= 1.0;
         }

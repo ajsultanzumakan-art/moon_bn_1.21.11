@@ -42,7 +42,7 @@ public class AimAssist extends Feature {
         if (target == null) return;
 
         Vec3d eye = player.getEyePos();
-        Vec3d to = target.getBoundingBox().getCenter();
+        Vec3d to = Humanizer.aimPoint(target);
         double dx = to.x - eye.x;
         double dy = to.y - eye.y;
         double dz = to.z - eye.z;
@@ -51,7 +51,7 @@ public class AimAssist extends Feature {
         float wantedYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
         float wantedPitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
 
-        float step = (float) speed.get();
+        float step = Humanizer.rotStep((float) speed.get());
         float dYaw = MathHelper.clamp(MathHelper.wrapDegrees(wantedYaw - player.getYaw()), -step, step);
         float dPitch = MathHelper.clamp(wantedPitch - player.getPitch(), -step, step);
 
