@@ -55,6 +55,7 @@ public class SilentAim extends Feature {
     private final BooleanSetting indicator = bool("indicator", "Показывать индикатор цели", true);
     private final NumberSetting indicatorStyle = number("istyle", "Индикатор: 1 рамка, 2 прицел, 3 точка", 1, 1, 3, 1);
     private final NumberSetting indicatorSize = number("isize", "Размер индикатора", 1.0, 0.5, 2.5, 0.1);
+    private final BooleanSetting targetInfo = bool("targetinfo", "Показывать информацию о цели (имя, ХП, дистанция)", true);
 
     private int tickCooldown;
 
@@ -104,10 +105,7 @@ public class SilentAim extends Feature {
         current = findTarget(mc, player);
         if (!autoAttack.get() || current == null) return;
 
-        int effectiveDelay = delay.getInt();
-        if (jitter.getInt() > 0) {
-            effectiveDelay += RANDOM.nextInt(jitter.getInt() + 1);
-        }
+        int effectiveDelay = Humanizer.delayJitter(delay.getInt(), jitter.getInt());
 
         boolean ready;
         if (cooldown.get()) {
@@ -236,6 +234,17 @@ public class SilentAim extends Feature {
                 Draw.line(ctx, x + h, y + q, x + h, y + h, color);
                 Draw.rounded(ctx, x - 3, y - 3, 7, 7, 2, Lines.withAlpha(base, alpha / 3));
             }
+        }
+
+        if (targetInfo.get()) {
+            String name = t.getName().getString();
+            double dist = mc.player.distanceTo(t);
+            String line = String.format(java.util.Locale.ROOT, "%s  %.1f ХП  %.1f м", name, t.getHealth(), dist);
+            int tw = mc.textRenderer.getWidth(line);
+            int bx = x - tw / 2;
+            int by = y + size + 4;
+            Draw.rounded(ctx, bx - 4, by - 2, tw + 8, 11, 3, 0x99000000);
+            ctx.drawTextWithShadow(mc.textRenderer, line, bx, by, Draw.ACCENT_TEXT);
         }
     }
 }
