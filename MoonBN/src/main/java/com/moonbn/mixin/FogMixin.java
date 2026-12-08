@@ -1,5 +1,5 @@
-[Earlier content for MoonBN/src/main/java/com/moonbn/mixin/FogMixin.java (1405 chars, already written to disk). The module surface below may not show every signature you need — re-read with read_file before editing this file again, OR before importing/calling anything from it in another file. Do not recreate it from scratch and do not guess a function's parameters from memory.
-Module surface:
+package com.moonbn.mixin;
+
 import com.moonbn.module.impl.LowFog;
 import com.moonbn.module.impl.NoFog;
 import net.minecraft.client.render.Camera;
@@ -11,5 +11,23 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
 @Mixin(FogRenderer.class)
-    @Inject(method = "applyFog", at = @At("HEAD"), cancellable = true, require = 0)]
+public abstract class FogMixin {
+
+    @Inject(method = "applyFog", at = @At("HEAD"), cancellable = true, require = 0)
+    private static Vector4f moonbn$fog(Camera camera, int viewDistance, RenderTickCounter renderTickCounter, float float2, ClientWorld clientWorld, CallbackInfoReturnable<Vector4f> cir) {
+        if (!clientWorld.isRaining() && !clientWorld.isThundering()) {
+            cir.setReturnValue(new Vector4f(0.0f, 0.0f, 0.0f, 0.0f));
+            cir.cancel();
+        } else {
+            float alpha = 0.0f;
+            if (float2 > 0.0f) {
+                alpha = 1.0f - (float2 / 1000.0f);
+            }
+            Vector4f fogColor = new Vector4f(1.0f, 1.0f, 1.0f, alpha);
+            cir.setReturnValue(fogColor);
+        }
+        return new Vector4f(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+}
