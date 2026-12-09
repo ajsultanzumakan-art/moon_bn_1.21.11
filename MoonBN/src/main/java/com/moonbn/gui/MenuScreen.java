@@ -21,18 +21,8 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.drawText(Text.literal("MenuScreen Rendering"), 10, 10, 0xFFFFFF);
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            client.player.closeScreen();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean isMovable() {
+        return true;
     }
 
     @Override
@@ -41,12 +31,26 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    public boolean isMovable() {
-        return true;
+    public void moveBy(int dx, int dy) {
+        // Логика перемещения
     }
 
     @Override
-    public void moveBy(int dx, int dy) {
-        // Логика перемещения
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.drawText(Text.literal("MenuScreen Rendering"), 10, 10, 0xFFFFFF);
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            MinecraftClient.getInstance().setScreen(null);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    public boolean isOpen() {
+        return MinecraftClient.getInstance().currentScreen instanceof MenuScreen;
     }
 }
