@@ -27,9 +27,8 @@ public class HwCommands {
 
     public static void configs(String[] parts) {
         // Использование существующего метода ConfigManager
-        ConfigManager cm = new ConfigManager(null); // Предполагая, что Path можно получить из контекста
-        cm.listConfigs();
-        send("Config listing initiated.");
+        ConfigManager.list();
+        send("Список конфигов выведен в чат (см. логи).");
     }
 
     public static void fps(String[] parts) {
@@ -59,8 +58,7 @@ public class HwCommands {
 
     public static void hw(String[] parts) {
         // Вызов исправлен на существующий метод
-        ConfigManager cm = new ConfigManager(null);
-        cm.cleanConfig(); 
-        send("Config cleaned.");
+        ConfigManager.clean(); 
+        send("Конфиги ХВ Хелпера очищены.");
     }
 }

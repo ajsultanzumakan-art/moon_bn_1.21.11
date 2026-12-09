@@ -44,19 +44,20 @@ public class MaceAura extends Feature {
 
     @Override
     public void onTick() {
+        MinecraftClient mc = MinecraftClient.getInstance();
         if (!enable.get() || mc == null || mc.player == null || mc.world == null) {
             currentTarget = null;
             return;
         }
 
         // Проверка наличия булавы в руках
-        if (!isHoldingMace()) {
+        if (!isHoldingMace(mc)) {
             currentTarget = null;
             return;
         }
 
         // Поиск цели
-        LivingEntity newTarget = findTarget();
+        LivingEntity newTarget = findTarget(mc);
         if (newTarget != currentTarget) {
             currentTarget = newTarget;
             targetSwitchCooldown = 10;
@@ -68,19 +69,19 @@ public class MaceAura extends Feature {
 
         // Атака если есть цель и кулдаун прошел
         if (currentTarget != null && canAttack()) {
-            attack(currentTarget);
+            attack(mc, currentTarget);
             lastAttackTime = System.currentTimeMillis();
         }
     }
 
-    private boolean isHoldingMace() {
+    private boolean isHoldingMace(MinecraftClient mc) {
         if (mc.player == null) return false;
         Item mainHand = mc.player.getMainHandStack().getItem();
         Item offHand = mc.player.getOffHandStack().getItem();
         return mainHand == Items.MACE || offHand == Items.MACE;
     }
 
-    private LivingEntity findTarget() {
+    private LivingEntity findTarget(MinecraftClient mc) {
         if (mc.player == null || mc.world == null) return null;
 
         double range = detectionRange.get();
@@ -124,11 +125,11 @@ public class MaceAura extends Feature {
         return now - lastAttackTime >= cooldownMs;
     }
 
-    private void attack(LivingEntity target) {
+    private void attack(MinecraftClient mc, LivingEntity target) {
         if (mc.player == null || mc.interactionManager == null) return;
 
         // Поворот к цели (yaw/pitch)
-        rotateTo(target);
+        rotateTo(mc, target);
 
         // Атака
         mc.interactionManager.attackEntity(mc.player, target);
@@ -136,7 +137,7 @@ public class MaceAura extends Feature {
     }
 
     /** Плавный поворот игрока к цели (проверенный паттерн KillAura). */
-    private void rotateTo(LivingEntity target) {
+    private void rotateTo(MinecraftClient mc, LivingEntity target) {
         if (mc.player == null) return;
 
         Vec3d eye = mc.player.getEyePos();

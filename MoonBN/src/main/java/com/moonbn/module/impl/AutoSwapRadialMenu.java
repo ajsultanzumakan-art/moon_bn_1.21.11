@@ -35,7 +35,7 @@ public class AutoSwapRadialMenu extends Feature {
         super("autoswapradialmenu", "AutoSwap Radial Menu",
                 "Круговое меню по центру экрана для быстрого переключения предметов. "
                         + "Наведи мышью на сектор и отпусти клавишу для выбора.",
-                Category.MISC);
+                Category.COMBAT);
     }
 
     public void toggle() { open = !open; }

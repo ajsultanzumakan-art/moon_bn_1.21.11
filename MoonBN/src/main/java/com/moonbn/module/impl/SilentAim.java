@@ -58,16 +58,17 @@ public class SilentAim extends Feature {
 
     @Override
     public void onTick() {
+        MinecraftClient mc = MinecraftClient.getInstance();
         if (!enabled.get() || mc == null || mc.player == null || mc.world == null) {
             target = null;
             targetPosition = null;
             return;
         }
-        findTarget();
+        findTarget(mc);
     }
 
     /** Общая система выбора цели для F1 и F5. */
-    public void findTarget() {
+    public void findTarget(MinecraftClient mc) {
         if (mc.player == null || mc.world == null) return;
         LivingEntity bestTarget = null;
         double bestDist = range.get() * range.get();

@@ -68,6 +68,6 @@ public class TargetHitParticles extends Feature {
             double oz = (Math.random() - 0.5) * target.getWidth();
             mc.world.addParticle(dust, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
         }
-        mc.world.addParticle(ParticleTypes.WITCH, pos.x, pos.y + target.getHeight() * 0.5, pos.z, 0, 0.05, 0);
+        mc.world.addParticle(ParticleTypes.SPELL_WITCH, pos.x, pos.y + target.getHeight() * 0.5, pos.z, 0, 0.05, 0);
     }
 }
