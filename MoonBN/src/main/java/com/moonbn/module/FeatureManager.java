@@ -132,6 +132,7 @@ public final class FeatureManager {
         FEATURES.add(new AutoSprint());
         FEATURES.add(new AutoArmor());
         FEATURES.add(new AutoSwap());
+FEATURES.add(new AutoSwapRadialMenu());
         FEATURES.add(new Spider());
         FEATURES.add(new Follow());
         FEATURES.add(new Speed());
@@ -144,8 +145,10 @@ public final class FeatureManager {
         FEATURES.add(new AutoLeave());
         FEATURES.add(new Fullbright());
         FEATURES.add(new HitParticles());
+FEATURES.add(new TargetHitParticles());
         FEATURES.add(new AirParticles());
         FEATURES.add(new Esp());
+FEATURES.add(new TargetEsp());
         FEATURES.add(new NoFire());
         FEATURES.add(new LowFire());
         FEATURES.add(new NoFog());

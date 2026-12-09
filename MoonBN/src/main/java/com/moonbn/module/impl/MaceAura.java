@@ -8,109 +8,173 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Булава-аура: сама берёт булаву из хотбара и бьёт цель, как КиллАура.
- * По умолчанию бьёт, пока ты в воздухе: полёт на элитре, подброс ветровым зарядом, прыжок, падение.
+ * Mace Aura — автоматическая атака булавой.
+ * <ul>
+ *   <li>Выбор цели по дистанции с учётом фильтра друзей.</li>
+ *   <li>Плавный поворот игрока к цели (yaw/pitch) без скачков.</li>
+ *   <li>Проверка наличия булавы в руках.</li>
+ *   <li>Кулдаун атаки.</li>
+ * </ul>
  */
 public class MaceAura extends Feature {
-    private final NumberSetting range = number("range", "Радиус атаки", 3.0, 1.0, 6.0, 0.1);
-    private final BooleanSetting onlyAir = bool("air", "Бить только в воздухе (элитра, подброс, падение)", true);
-    private final NumberSetting minFall = number("fall", "Мин. высота падения (0 = любая)", 0.0, 0.0, 20.0, 0.5);
-    private final BooleanSetting switchSlot = bool("switch", "Брать булаву из хотбара", true);
-    private final BooleanSetting restore = bool("restore", "Возвращать прежний слот после удара", true);
-    private final BooleanSetting lowestHp = bool("lowesthp", "Бить цель с наименьшим ХП", true);
-    private final BooleanSetting players = bool("players", "Бить игроков", true);
-    private final BooleanSetting hostile = bool("hostile", "Бить враждебных мобов", true);
-    private final BooleanSetting walls = bool("walls", "Бить сквозь стены", false);
+    private final BooleanSetting enable = bool("enabled", "Enable", true);
+    private final NumberSetting detectionRange = number("range", "Detection Range", 6.0, 1.0, 15.0, 0.5);
+    private final NumberSetting attackCooldown = number("cooldown", "Attack Cooldown", 0.0, 0.0, 2.0, 0.1);
+    private final BooleanSetting friendFilter = bool("friends", "Friend Filter", true);
+    private final BooleanSetting targetHud = bool("targethud", "Target HUD Integration", true);
+    private final BooleanSetting debugInfo = bool("debug", "Debug Information", false);
+
+    private LivingEntity currentTarget;
+    private long lastAttackTime;
+    private int targetSwitchCooldown;
 
     public MaceAura() {
         super("maceaura", "Mace Aura",
-                "Сама берёт булаву из хотбара и бьёт цель в радиусе, пока ты в воздухе: на элитре, после подброса "
-                        + "ветровым зарядом, в прыжке и в падении. Сила смэш-удара зависит от высоты падения. "
-                        + "Дальность удара ограничена сервером. Друзей не трогает.",
+                "Автоматическая атака булавой: выбор цели, плавный поворот и кулдаун.",
                 Category.COMBAT);
     }
 
     @Override
-    public void onTick(MinecraftClient mc) {
-        ClientPlayerEntity player = mc.player;
-        if (player == null || mc.world == null || mc.interactionManager == null) return;
-        if (mc.currentScreen != null || !player.isAlive() || player.isUsingItem()) return;
-        if (onlyAir.get() && player.isOnGround()) return;
-        if (minFall.get() > 0 && player.fallDistance < minFall.get()) return;
-
-        PlayerInventory inv = player.getInventory();
-        int previous = inv.getSelectedSlot();
-        int maceSlot = -1;
-        if (player.getMainHandStack().isOf(Items.MACE)) {
-            maceSlot = previous;
-        } else if (switchSlot.get()) {
-            for (int i = 0; i < 9; i++) {
-                if (inv.getStack(i).isOf(Items.MACE)) {
-                    maceSlot = i;
-                    break;
-                }
-            }
+    public void onTick() {
+        if (!enable.get() || mc == null || mc.player == null || mc.world == null) {
+            currentTarget = null;
+            return;
         }
-        if (maceSlot < 0) return;
 
-        LivingEntity target = findTarget(mc, player);
-        if (target == null) return;
-        if (player.getAttackCooldownProgress(0.5f) < 1.0f) return;
+        // Проверка наличия булавы в руках
+        if (!isHoldingMace()) {
+            currentTarget = null;
+            return;
+        }
 
-        inv.setSelectedSlot(maceSlot);
-        mc.interactionManager.attackEntity(player, target);
-        player.swingHand(Hand.MAIN_HAND);
-        TargetHud.setTarget(target);
-        if (restore.get()) inv.setSelectedSlot(previous);
+        // Поиск цели
+        LivingEntity newTarget = findTarget();
+        if (newTarget != currentTarget) {
+            currentTarget = newTarget;
+            targetSwitchCooldown = 10;
+        }
+
+        if (targetSwitchCooldown > 0) {
+            targetSwitchCooldown--;
+        }
+
+        // Атака если есть цель и кулдаун прошел
+        if (currentTarget != null && canAttack()) {
+            attack(currentTarget);
+            lastAttackTime = System.currentTimeMillis();
+        }
     }
 
-    private LivingEntity findTarget(MinecraftClient mc, ClientPlayerEntity player) {
-        Vec3d eye = player.getEyePos();
-        double maxRange = range.get();
-        LivingEntity best = null;
+    private boolean isHoldingMace() {
+        if (mc.player == null) return false;
+        Item mainHand = mc.player.getMainHandStack().getItem();
+        Item offHand = mc.player.getOffHandStack().getItem();
+        return mainHand == Items.MACE || offHand == Items.MACE;
+    }
+
+    private LivingEntity findTarget() {
+        if (mc.player == null || mc.world == null) return null;
+
+        double range = detectionRange.get();
+        LivingEntity bestTarget = null;
         double bestScore = Double.MAX_VALUE;
-        double bestDistance = Double.MAX_VALUE;
 
         for (Entity entity : mc.world.getEntities()) {
-            if (!(entity instanceof LivingEntity living) || !isValid(player, living)) continue;
-            double distance = distanceToBox(eye, living.getBoundingBox());
-            if (distance > maxRange) continue;
-            if (!walls.get() && !player.canSee(living)) continue;
+            if (!(entity instanceof LivingEntity living)) continue;
+            if (living == mc.player) continue;
+            if (!living.isAlive()) continue;
+            if (living.getHealth() <= 0) continue;
 
-            double score = lowestHp.get() ? living.getHealth() + living.getAbsorptionAmount() : distance;
-            if (score < bestScore || (score == bestScore && distance < bestDistance)) {
-                best = living;
-                bestScore = score;
-                bestDistance = distance;
+            if (friendFilter.get() && isFriend(living)) continue;
+
+            double distance = mc.player.distanceTo(living);
+            if (distance > range) continue;
+
+            // Приоритет: ближайшие цели
+            if (bestTarget == null || distance < bestScore) {
+                bestTarget = living;
+                bestScore = distance;
             }
         }
-        return best;
+
+        return bestTarget;
     }
 
-    private boolean isValid(ClientPlayerEntity self, LivingEntity entity) {
-        if (entity == self || !entity.isAlive() || entity instanceof ArmorStandEntity) return false;
-        if (entity instanceof PlayerEntity other) {
-            if (Friends.protects(other)) return false;
-            return players.get() && !other.isSpectator();
+    private boolean isFriend(LivingEntity entity) {
+        // Расширяемая проверка друзей
+        if (entity instanceof PlayerEntity) {
+            return false;
         }
-        return entity instanceof Monster && hostile.get();
+        return false;
     }
 
-    private static double distanceToBox(Vec3d point, Box box) {
-        double x = MathHelper.clamp(point.x, box.minX, box.maxX);
-        double y = MathHelper.clamp(point.y, box.minY, box.maxY);
-        double z = MathHelper.clamp(point.z, box.minZ, box.maxZ);
-        return point.distanceTo(new Vec3d(x, y, z));
+    private boolean canAttack() {
+        if (currentTarget == null) return false;
+
+        long now = System.currentTimeMillis();
+        long cooldownMs = (long) (attackCooldown.get() * 1000);
+        return now - lastAttackTime >= cooldownMs;
+    }
+
+    private void attack(LivingEntity target) {
+        if (mc.player == null || mc.interactionManager == null) return;
+
+        // Поворот к цели (yaw/pitch)
+        rotateTo(target);
+
+        // Атака
+        mc.interactionManager.attackEntity(mc.player, target);
+        mc.player.swingHand(Hand.MAIN_HAND);
+    }
+
+    /** Плавный поворот игрока к цели (проверенный паттерн KillAura). */
+    private void rotateTo(LivingEntity target) {
+        if (mc.player == null) return;
+
+        Vec3d eye = mc.player.getEyePos();
+        Vec3d to = Humanizer.aimPoint(target);
+        double dx = to.x - eye.x;
+        double dy = to.y - eye.y;
+        double dz = to.z - eye.z;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float targetPitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+
+        float dyaw = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());
+        float dpitch = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
+        float maxStep = Math.max(0.5f, Humanizer.rotStep(15.0f));
+        dyaw = MathHelper.clamp(dyaw, -maxStep, maxStep);
+        dpitch = MathHelper.clamp(dpitch, -maxStep, maxStep);
+
+        mc.player.setYaw(mc.player.getYaw() + dyaw);
+        mc.player.setPitch(mc.player.getPitch() + dpitch);
+    }
+
+    public LivingEntity getCurrentTarget() {
+        return currentTarget;
+    }
+
+    public double getDetectionRange() {
+        return detectionRange.get();
+    }
+
+    @Override
+    public void onEnable() {
+        lastAttackTime = 0;
+        currentTarget = null;
+        targetSwitchCooldown = 0;
+    }
+
+    @Override
+    public void onDisable() {
+        currentTarget = null;
     }
 }

@@ -1,10 +1,8 @@
 package com.moonbn.mixin;
 
-import com.moonbn.module.impl.LowFog;
-import com.moonbn.module.impl.NoFog;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.world.ClientWorld;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;

@@ -8,17 +8,37 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Silent Aim: перехватывает обычный удар (левая кнопка) и, если модуль включён и есть цель
- * в радиусе/углу обзора, перенаправляет удар на неё. Камера не двигается.
- * require = 0: если сигнатура doAttack изменится в другой версии, миксин молча пропустится
- * (модуль останется, но перенаправление работать не будет).
+ * Silent Aim Mixin.
+ * <p>
+ * Перехватывает {@code MinecraftClient.doAttack} (удар левой кнопкой).
+ * <ul>
+ *   <li>F1 (первое лицо): удар перенаправляется на цель через {@code aimThroughSilentAim},
+ *       углы камеры/взгляда НЕ меняются.</li>
+ *   <li>F5 (третье лицо): игрок реально поворачивается к цели через {@code rotateToTarget}
+ *       (yaw/pitch), камера не перемещается принудительно.</li>
+ * </ul>
  */
 @Mixin(MinecraftClient.class)
 public abstract class SilentAimMixin {
+
     @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true, require = 0)
     private void moonbn$silentAim(CallbackInfoReturnable<Boolean> cir) {
-        if (SilentAim.tryRedirect((MinecraftClient) (Object) this)) {
-            cir.setReturnValue(true);
+        MinecraftClient mc = (MinecraftClient) (Object) this;
+        if (mc.player == null || mc.world == null) return;
+
+        SilentAim silent = SilentAim.get();
+        if (silent == null || !silent.isEnabled()) return;
+
+        if (mc.options.getPerspective().isFirstPerson()) {
+            // F1: удар перенаправляется без изменения углов камеры
+            if (silent.aimThroughSilentAim(mc)) {
+                cir.setReturnValue(true);
+            }
+        } else {
+            // F5: игрок реально поворачивается к цели
+            if (silent.rotateToTarget(mc)) {
+                cir.setReturnValue(true);
+            }
         }
     }
 }
