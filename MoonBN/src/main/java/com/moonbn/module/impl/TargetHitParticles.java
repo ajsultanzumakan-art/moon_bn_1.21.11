@@ -7,60 +7,46 @@ import com.moonbn.module.setting.NumberSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.Vec3d;
 
-/** Фиолетовые частицы у выбранной цели. */
 public class TargetHitParticles extends Feature {
-    private final NumberSetting range = number("range", "Дальность (блоки)", 16, 4, 64, 2);
-    private final NumberSetting count = number("count", "Частиц за тик", 4, 1, 20, 1);
-    private final NumberSetting size = number("size", "Размер частиц", 1.0, 0.3, 3.0, 0.1);
-    private final BooleanSetting players = bool("players", "Игроки", true);
-    private final BooleanSetting hostile = bool("hostile", "Враждебные мобы", false);
-    private final BooleanSetting passive = bool("passive", "Мирные мобы", false);
+    private final NumberSetting<Integer> count = new NumberSetting<>("count", 20, 1, 100, 1);
+    private final NumberSetting<Float> size = new NumberSetting<>("size", 0.5f, 0.1f, 2f, 0.1f);
+    private final BooleanSetting enabled = new BooleanSetting("enabled", true);
 
     public TargetHitParticles() {
-        super("targethitparticles", "Target Hit Particles",
-                "Фиолетовые частицы вокруг выбранной цели. Количество, размер и дальность настраиваются.",
-                Category.VISUAL);
-    }
-
-    private boolean accept(LivingEntity e, MinecraftClient mc) {
-        if (e instanceof ArmorStandEntity || !e.isAlive() || e == mc.player) return false;
-        if (e instanceof PlayerEntity p) {
-            if (p.isSpectator()) return false;
-            return players.get();
-        }
-        if (e instanceof Monster) return hostile.get();
-        return passive.get();
+        super("targethitparticles", "Target Hit Particles", Category.COMBAT);
+        addSetting(count);
+        addSetting(size);
+        addSetting(enabled);
     }
 
     @Override
     public void onTick(MinecraftClient mc) {
-        if (mc.player == null || mc.world == null) return;
-        double maxRange = range.get();
-        LivingEntity target = null;
-        double best = Double.MAX_VALUE;
-        for (Entity entity : mc.world.getEntities()) {
-            if (!(entity instanceof LivingEntity e) || !accept(e, mc)) continue;
-            double d = mc.player.distanceTo(e);
-            if (d > maxRange || d >= best) continue;
-            best = d;
-            target = e;
-        }
-        if (target == null) return;
+        if (!enabled.get() || mc.player == null || mc.world == null) return;
 
-        Vec3d pos = new Vec3d(target.getX(), target.getY(), target.getZ()).add(0, target.getHeight() * 0.5, 0);
-        int n = (int) count.get();
-        float s = (float) size.get();
+        Entity target = mc.crosshairTarget != null ? mc.crosshairTarget.getEntityHit() : null;
+        if (!(target instanceof LivingEntity)) return;
+
+        spawnParticles(target);
+    }
+
+    private void spawnParticles(Entity target) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return;
+
+        int n = count.getInt();
+        float s = size.getFloat();
+        Vec3d center = target.getBoundingBox().getCenter();
+
         for (int i = 0; i < n; i++) {
             double ox = (Math.random() - 0.5) * target.getWidth();
             double oy = (Math.random() - 0.5) * target.getHeight();
             double oz = (Math.random() - 0.5) * target.getWidth();
-            mc.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING, true, true, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
+            mc.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING,
+                    center.x + ox, center.y + oy, center.z + oz,
+                    ox * 0.2, 0.1 + Math.abs(oy) * 0.1, oz * 0.2);
         }
     }
 }
