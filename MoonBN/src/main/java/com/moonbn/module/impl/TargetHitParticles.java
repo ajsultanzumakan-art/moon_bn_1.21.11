@@ -42,7 +42,7 @@ public class TargetHitParticles extends Feature {
         if (mc.world == null) return;
 
         int n = count.getInt();
-        float s = size.getFloat();
+        float s = (float) size.get();
         Vec3d center = target.getBoundingBox().getCenter();
 
         for (int i = 0; i < n; i++) {
