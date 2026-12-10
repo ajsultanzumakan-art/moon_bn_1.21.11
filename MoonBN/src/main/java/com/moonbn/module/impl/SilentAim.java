@@ -57,8 +57,7 @@ public class SilentAim extends Feature {
     }
 
     @Override
-    public void onTick() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+    public void onTick(MinecraftClient mc) {
         if (!enabled.get() || mc == null || mc.player == null || mc.world == null) {
             target = null;
             targetPosition = null;
@@ -87,7 +86,7 @@ public class SilentAim extends Feature {
             if (dist > bestDist) continue;
 
             Vec3d lookVec = mc.player.getRotationVec(1.0f);
-            Vec3d toTarget = living.getPos().subtract(mc.player.getPos()).normalize();
+            Vec3d toTarget = new Vec3d(living.getX(), living.getY(), living.getZ()).subtract(new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ())).normalize();
             double dot = lookVec.dotProduct(toTarget);
             double fovCos = Math.cos(Math.toRadians(fov.get() / 2.0));
             if (dot < fovCos) continue;
@@ -97,7 +96,7 @@ public class SilentAim extends Feature {
         }
 
         target = bestTarget;
-        targetPosition = (target != null) ? target.getPos() : null;
+        targetPosition = (target != null) ? new Vec3d(target.getX(), target.getY(), target.getZ()) : null;
     }
 
     public LivingEntity getTarget() {
@@ -136,7 +135,7 @@ public class SilentAim extends Feature {
         double dz = to.z - eye.z;
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-        float targetPitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+        float targetPitch = (float) -Math.toDegrees(Math.toDegrees(Math.atan2(dy, horizontal)));
 
         // Плавный поворот без скачков
         float dyaw = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());

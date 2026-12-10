@@ -11,7 +11,7 @@ public final class PvPTarget {
 
     public static LivingEntity get(MinecraftClient mc, double nearRange) {
         if (mc.player == null || mc.world == null) return null;
-        LivingEntity t = TargetHud.current(5);
+        LivingEntity t = TargetHud.getTarget();
         if (t != null) return t;
         Entity looked = mc.targetedEntity;
         if (looked instanceof LivingEntity le && le.isAlive()) return le;

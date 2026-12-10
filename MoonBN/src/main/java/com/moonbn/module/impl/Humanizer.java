@@ -11,11 +11,10 @@ public class Humanizer {
     /**
      * Вычисляет точку в мире, куда смотрит игрок, исходя из его текущих углов обзора.
      * @param targetEntity Целевая сущность.
-     * @return Вектор позиции цели относительно игрока.
+     * @return Вектор позиции цели.
      */
     public static Vec3d aimPoint(LivingEntity targetEntity) {
-        // Используем позицию цели как точку прицеливания
-        return targetEntity.getPos();
+        return new Vec3d(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ());
     }
 
     /**
@@ -25,5 +24,16 @@ public class Humanizer {
      */
     public static float rotStep(float maxStep) {
         return Math.max(0.5f, maxStep);
+    }
+
+    /**
+     * Вычисляет разброс CPS (±).
+     * @param base Базовый CPS.
+     * @param jitter Разброс.
+     * @return Случайное значение CPS в диапазоне [base - jitter, base + jitter].
+     */
+    public static double cpsJitter(double base, double jitter) {
+        double v = base + (Math.random() * 2.0 - 1.0) * jitter;
+        return Math.max(0.5, v);
     }
 }
