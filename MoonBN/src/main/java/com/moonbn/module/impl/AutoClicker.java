@@ -9,7 +9,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 
-**/** Автокликер: пока держишь кнопку атаки и целишься в существо, бьёт с заданной частотой. */
+/* Автокликер: пока держишь кнопку атаки и целишься в существо, бьёт с заданной частотой. */
 public class AutoClicker extends Feature {
     private final NumberSetting cps = number("cps", "Ударов в секунду", 8, 1, 20, 1);
     private final NumberSetting cpsJitter = number("cpsjitter", "Разброс CPS (±)", 2, 0, 8, 1);
