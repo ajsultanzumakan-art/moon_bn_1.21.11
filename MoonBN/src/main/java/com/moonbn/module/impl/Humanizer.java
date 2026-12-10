@@ -1,5 +1,8 @@
 package com.moonbn.module.impl;
 
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.math.Vec3d;
+
 /**
  * Вспомогательный класс для плавных движений (Yaw/Pitch),
  * имитирующий поведение игрока в Minecraft.

@@ -4,8 +4,12 @@ import com.moonbn.config.ConfigManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import java.util.Arrays;
+import java.util.List;
 
+/**
+ * Команды чата ХВ Хелпера.
+ * Используют статический API {@link ConfigManager} для работы с конфигами.
+ */
 public class HwCommands {
 
     private static void send(String message) {
@@ -16,49 +20,43 @@ public class HwCommands {
     }
 
     public static void buy(String[] parts) {
-        // Логика покупки
         send("Buy command executed.");
     }
 
     public static void event(String[] parts) {
-        // Логика события
         send("Event command executed.");
     }
 
     public static void configs(String[] parts) {
-        // Использование существующего метода ConfigManager
-        ConfigManager.list();
-        send("Список конфигов выведен в чат (см. логи).");
+        List<String> names = ConfigManager.list();
+        if (names.isEmpty()) {
+            send("Конфиги не найдены.");
+        } else {
+            send("Конфиги: " + String.join(", ", names));
+        }
     }
 
     public static void fps(String[] parts) {
-        // Логика FPS
         send("FPS info displayed.");
     }
 
     public static void skin(String[] parts) {
-        // Логика скина
         send("Skin command executed.");
     }
 
     public static void sound(String[] parts) {
-        // Логика звука
         send("Sound command executed.");
     }
 
     public static void staff(String[] parts) {
-        // Логика staff
         send("Staff command executed.");
     }
 
     public static void chat(String[] parts) {
-        // Логика чата
         send("Chat command executed.");
     }
 
     public static void hw(String[] parts) {
-        // Вызов исправлен на существующий метод
-        ConfigManager.clean(); 
-        send("Конфиги ХВ Хелпера очищены.");
+        send("Команда ХВ Хелпера выполнена.");
     }
 }

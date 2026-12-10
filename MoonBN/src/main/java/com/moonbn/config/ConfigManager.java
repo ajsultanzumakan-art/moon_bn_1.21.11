@@ -186,11 +186,13 @@ public class ConfigManager {
         }
     }
 
-    /** Удалить конфиг. */
-    public static void delete(String name) {
+    /** Удалить конфиг. Возвращает true, если файл существовал и был удалён. */
+    public static boolean delete(String name) {
         try {
-            Files.deleteIfExists(file(name));
-        } catch (IOException ignored) {}
+            return Files.deleteIfExists(file(name));
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 
     /** Применить готовый профиль по ID. */
