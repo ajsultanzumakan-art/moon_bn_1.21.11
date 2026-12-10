@@ -1,8 +1,6 @@
 package com.moonbn.mixin;
 
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.FogShape;
-import net.minecraft.client.render.fog.FogParameters;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,9 +20,9 @@ public abstract class FogMixin {
     private static void moonbn$fog(
         Camera camera,
         int mode,
-        FogShape fogShape,
+        net.minecraft.client.render.FogShape fogShape,
         float viewDistance,
-        FogParameters fogParameters,
+        net.minecraft.client.render.fog.FogParameters fogParameters,
         CallbackInfoReturnable<org.joml.Matrix4f> cir
     ) {
         // mode 0 = обычный туман, mode 1 = вода, mode 2 = лава и т.д.
