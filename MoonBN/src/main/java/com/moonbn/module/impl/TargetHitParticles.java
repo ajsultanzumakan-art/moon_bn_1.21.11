@@ -60,7 +60,7 @@ public class TargetHitParticles extends Feature {
             double ox = (Math.random() - 0.5) * target.getWidth();
             double oy = (Math.random() - 0.5) * target.getHeight();
             double oz = (Math.random() - 0.5) * target.getWidth();
-            mc.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
+            mc.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING, true, true, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
         }
     }
 }
