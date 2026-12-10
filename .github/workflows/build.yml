@@ -33,7 +33,7 @@ jobs:
         working-directory: MoonBN
         run: |
           attempt=1
-          until gradle build --no-daemon -Dorg.gradle.jvmargs="-Xmx2G --enable-preview"; do
+          until gradle build --no-daemon; do
             if [ "$attempt" -ge 3 ]; then
               echo "Build failed after 3 attempts"
               exit 1
