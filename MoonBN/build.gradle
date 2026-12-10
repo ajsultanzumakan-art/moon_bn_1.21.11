@@ -9,6 +9,15 @@ base {
     archivesName = project.archives_base_name
 }
 
+repositories {
+    // Зеркало Maven Central от Google: основной repo.maven.apache.org часто отвечает 429 (Too Many Requests)
+    maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+    mavenCentral()
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
