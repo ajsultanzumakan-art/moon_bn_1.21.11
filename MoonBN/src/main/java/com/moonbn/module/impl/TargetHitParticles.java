@@ -14,9 +14,7 @@ import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.ParticleType;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
 
 /** Фиолетовые частицы у выбранной цели. */
 public class TargetHitParticles extends Feature {
@@ -58,15 +56,14 @@ public class TargetHitParticles extends Feature {
         }
         if (target == null) return;
 
-        Vec3d pos = target.getPos().add(0, target.getHeight() * 0.5, 0);
+        Vec3d pos = new Vec3d(target.getX(), target.getY(), target.getZ()).add(0, target.getHeight() * 0.5, 0);
         int n = (int) count.get();
         float s = (float) size.get();
-        ParticleType dust = ParticleTypes.SPELL_WITCH; // Используем существующий тип частиц
         for (int i = 0; i < n; i++) {
             double ox = (Math.random() - 0.5) * target.getWidth();
             double oy = (Math.random() - 0.5) * target.getHeight();
             double oz = (Math.random() - 0.5) * target.getWidth();
-            mc.world.addParticle(dust, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
+            mc.world.addParticle(ParticleTypes.SPELL_WITCH, pos.x + ox, pos.y + oy, pos.z + oz, 0, 0.02, 0);
         }
     }
 }
