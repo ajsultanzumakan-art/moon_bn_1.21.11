@@ -103,6 +103,7 @@ import com.moonbn.module.impl.TriggerBot;
 import com.moonbn.module.impl.Watermark;
 import com.moonbn.module.impl.AutoSwapRadialMenu;
 import com.moonbn.module.impl.TargetHitParticles;
+import com.moonbn.module.impl.SilentAim;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -217,6 +218,7 @@ public final class FeatureManager {
         FEATURES.add(new PearlTracker());
         FEATURES.add(new AutoSwapRadialMenu());
         FEATURES.add(new TargetHitParticles());
+        FEATURES.add(new SilentAim());
     }
 
     public static Feature get(String id) {

@@ -135,7 +135,7 @@ public class SilentAim extends Feature {
         double dz = to.z - eye.z;
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-        float targetPitch = (float) -Math.toDegrees(Math.toDegrees(Math.atan2(dy, horizontal)));
+        float targetPitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
 
         // Плавный поворот без скачков
         float dyaw = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());
