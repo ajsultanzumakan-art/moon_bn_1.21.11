@@ -104,6 +104,7 @@ import com.moonbn.module.impl.Watermark;
 import com.moonbn.module.impl.AutoSwapRadialMenu;
 import com.moonbn.module.impl.TargetHitParticles;
 import com.moonbn.module.impl.SilentAim;
+import com.moonbn.module.impl.Gps;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -219,6 +220,7 @@ public final class FeatureManager {
         FEATURES.add(new AutoSwapRadialMenu());
         FEATURES.add(new TargetHitParticles());
         FEATURES.add(new SilentAim());
+        FEATURES.add(new Gps());
     }
 
     public static Feature get(String id) {

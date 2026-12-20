@@ -93,33 +93,36 @@ public final class ChatCommands {
             }
             case "gps" -> {
                 if (parts.length < 2) {
-                    say("Использование: .gps X Z или .gps X Y Z. Убрать: .gps off", Formatting.AQUA);
+                    say("Использование: .gps X Z (лететь к координатам). Остановиться: .gps off", Formatting.AQUA);
                     return true;
                 }
                 if (parts[1].equalsIgnoreCase("off") || parts[1].equalsIgnoreCase("выкл")) {
-                    Waypoints.removeByName("GPS");
-                    say("GPS выключен", Formatting.YELLOW);
+                    com.moonbn.module.impl.Gps.stop();
+                    say("GPS остановлен", Formatting.YELLOW);
                     return true;
                 }
                 MinecraftClient mc = MinecraftClient.getInstance();
                 if (mc.player == null) return true;
                 try {
                     int x;
-                    int y = (int) mc.player.getY();
                     int z;
                     if (parts.length >= 4) {
                         x = Integer.parseInt(parts[1]);
-                        y = Integer.parseInt(parts[2]);
                         z = Integer.parseInt(parts[3]);
                     } else {
                         x = Integer.parseInt(parts[1]);
                         z = Integer.parseInt(parts[2]);
                     }
+                    // Метка на карте для визуализации
                     Waypoints.removeByName("GPS");
-                    Waypoints.add("GPS", x, y, z);
+                    Waypoints.add("GPS", x, (int) Math.floor(mc.player.getY()), z);
+                    // Запуск навигации
+                    com.moonbn.module.impl.Gps.goTo(x, z);
                     Feature minimap = FeatureManager.get("minimap");
                     if (minimap != null && !minimap.isEnabled()) minimap.setEnabled(true);
-                    say("GPS: " + x + " " + y + " " + z + " (метка на мини-карте и в мире)", Formatting.GREEN);
+                    say("GPS: маршрут к " + x + " " + z + " (элитра: "
+                            + (mc.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isOf(net.minecraft.item.Items.ELYTRA))
+                            + ")", Formatting.GREEN);
                 } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
                     say("Координаты должны быть числами: .gps X Z", Formatting.RED);
                 }

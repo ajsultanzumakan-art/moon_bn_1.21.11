@@ -16,6 +16,7 @@ import com.moonbn.module.FeatureManager;
 import com.moonbn.module.setting.BooleanSetting;
 import com.moonbn.module.setting.NumberSetting;
 import com.moonbn.module.setting.Setting;
+import com.moonbn.module.setting.StringSetting;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -62,6 +63,7 @@ public final class Config {
                         if (!s.has(setting.getId())) continue;
                         if (setting instanceof BooleanSetting b) b.set(s.get(setting.getId()).getAsBoolean());
                         else if (setting instanceof NumberSetting n) n.set(s.get(setting.getId()).getAsDouble());
+                        else if (setting instanceof StringSetting ss) ss.set(s.get(setting.getId()).getAsString());
                     }
                 }
             }
@@ -96,6 +98,7 @@ public final class Config {
             for (Setting setting : f.getSettings()) {
                 if (setting instanceof BooleanSetting b) s.addProperty(setting.getId(), b.get());
                 else if (setting instanceof NumberSetting n) s.addProperty(setting.getId(), n.get());
+                else if (setting instanceof StringSetting ss) s.addProperty(setting.getId(), ss.get());
             }
             o.add("settings", s);
             modules.add(f.getId(), o);
@@ -116,6 +119,7 @@ public final class Config {
                     if (!s.has(setting.getId())) continue;
                     if (setting instanceof BooleanSetting b) b.set(s.get(setting.getId()).getAsBoolean());
                     else if (setting instanceof NumberSetting n) n.set(s.get(setting.getId()).getAsDouble());
+                    else if (setting instanceof StringSetting ss) ss.set(s.get(setting.getId()).getAsString());
                 }
             }
         }
@@ -134,6 +138,7 @@ public final class Config {
             for (Setting setting : f.getSettings()) {
                 if (setting instanceof BooleanSetting b) s.addProperty(setting.getId(), b.get());
                 else if (setting instanceof NumberSetting n) s.addProperty(setting.getId(), n.get());
+                else if (setting instanceof StringSetting ss) s.addProperty(setting.getId(), ss.get());
             }
             o.add("settings", s);
             modules.add(f.getId(), o);

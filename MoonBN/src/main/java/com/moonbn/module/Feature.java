@@ -4,6 +4,7 @@ import com.moonbn.module.setting.BooleanSetting;
 import com.moonbn.module.setting.ColorSetting;
 import com.moonbn.module.setting.NumberSetting;
 import com.moonbn.module.setting.Setting;
+import com.moonbn.module.setting.StringSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
@@ -42,6 +43,12 @@ public abstract class Feature {
 
     protected NumberSetting number(String id, String name, double def, double min, double max, double step) {
         NumberSetting s = new NumberSetting(id, name, def, min, max, step);
+        settings.add(s);
+        return s;
+    }
+
+    protected StringSetting str(String id, String name, String def) {
+        StringSetting s = new StringSetting(id, name, def);
         settings.add(s);
         return s;
     }

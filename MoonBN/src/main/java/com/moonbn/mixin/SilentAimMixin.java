@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>
  * Перехватывает {@code MinecraftClient.doAttack} (удар левой кнопкой).
  * <ul>
- *   <li>F1 (первое лицо): удар перенаправляется на цель через {@code aimThroughSilentAim},
+ *   <li>Режим "silent" (или F1 в "auto"): удар перенаправляется через {@code aimThroughSilentAim},
  *       углы камеры/взгляда НЕ меняются.</li>
- *   <li>F5 (третье лицо): игрок реально поворачивается к цели через {@code rotateToTarget}
- *       (yaw/pitch), камера не перемещается принудительно.</li>
+ *   <li>Режим "rotate" (или F5 в "auto"): игрок реально поворачивается к цели через
+ *       {@code rotateToTarget} (yaw/pitch), камера не перемещается принудительно.</li>
  * </ul>
  */
 @Mixin(MinecraftClient.class)
@@ -29,14 +29,14 @@ public abstract class SilentAimMixin {
         SilentAim silent = SilentAim.get();
         if (silent == null || !silent.isEnabled()) return;
 
-        if (mc.options.getPerspective().isFirstPerson()) {
-            // F1: удар перенаправляется без изменения углов камеры
-            if (silent.aimThroughSilentAim(mc)) {
+        if (silent.shouldRotate(mc)) {
+            // F5-поведение: игрок реально поворачивается к цели
+            if (silent.rotateToTarget(mc)) {
                 cir.setReturnValue(true);
             }
         } else {
-            // F5: игрок реально поворачивается к цели
-            if (silent.rotateToTarget(mc)) {
+            // F1-поведение: удар перенаправляется без изменения углов камеры
+            if (silent.aimThroughSilentAim(mc)) {
                 cir.setReturnValue(true);
             }
         }
